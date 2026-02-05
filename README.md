@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Expense Management System
 
 A comprehensive Expense Management System built with Next.js (App Router), Prisma ORM, and MySQL. This system helps companies manage employee-related expenses and incomes digitally with role-based access control.
@@ -841,3 +842,6 @@ Expense Management System - Academic Project
 ---
 
 **Last Updated**: Week 4 - Frontend Development Phase 1 Complete
+=======
+# AWT-Project
+>>>>>>> 85a125edf8765a3bb697b527bfe3bee6d80bc752
