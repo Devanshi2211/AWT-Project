@@ -1,0 +1,146 @@
+// Expense Management System - Prisma Schema
+// Database: MySQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// User table for authentication and role-based access
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String    // Hashed password
+  role      UserRole  @default(USER) // ADMIN or USER
+  name      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relationships
+  expenses  Expense[]
+  incomes   Income[]
+
+  @@map("users")
+}
+
+enum UserRole {
+  ADMIN
+  USER
+
+  @@map("user_role")
+}
+
+// People table for tracking employee/people information
+model People {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String?
+  phone     String?
+  address   String?   @db.Text
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relationships
+  expenses  Expense[]
+  incomes   Income[]
+
+  @@map("peoples")
+}
+
+// Categories for expense classification
+model Category {
+  id          Int            @id @default(autoincrement())
+  name        String
+  description String?        @db.Text
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  // Relationships
+  subCategories SubCategory[]
+  expenses      Expense[]
+
+  @@map("categories")
+}
+
+// Sub-categories for detailed classification
+model SubCategory {
+  id          Int       @id @default(autoincrement())
+  categoryId  Int
+  name        String
+  description String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relationships
+  category  Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  expenses  Expense[]
+
+  @@map("sub_categories")
+}
+
+// Projects table for project-based expense tracking
+model Project {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?   @db.Text
+  status      String?   @default("ACTIVE")
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relationships
+  expenses    Expense[]
+  incomes     Income[]
+
+  @@map("projects")
+}
+
+// Expenses table - main expense tracking
+model Expense {
+  id             Int       @id @default(autoincrement())
+  userId         Int       // User who created/owns the expense
+  peopleId       Int?      // Optional: related person/employee
+  categoryId     Int
+  subCategoryId  Int?
+  projectId      Int?
+  amount         Decimal   @db.Decimal(10, 2)
+  description    String?   @db.Text
+  expenseDate    DateTime  @default(now())
+  receiptUrl     String?   @db.Text
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  // Relationships
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  people      People?      @relation(fields: [peopleId], references: [id], onDelete: SetNull)
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subCategory SubCategory? @relation(fields: [subCategoryId], references: [id], onDelete: SetNull)
+  project     Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@map("expenses")
+}
+
+// Incomes table - income tracking
+model Income {
+  id          Int       @id @default(autoincrement())
+  userId      Int       // User who created/owns the income
+  peopleId    Int?      // Optional: related person/employee
+  projectId   Int?
+  amount      Decimal   @db.Decimal(10, 2)
+  description String?   @db.Text
+  incomeDate  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relationships
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  people  People? @relation(fields: [peopleId], references: [id], onDelete: SetNull)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@map("incomes")
+}
